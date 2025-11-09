@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgresql-server
+    restart: always
+    environment:
+      # PostgreSQL 超級使用者密碼
+      POSTGRES_PASSWORD: postgres123
+      # 預設資料庫名稱
+      POSTGRES_DB: myapp
+      # 預設使用者名稱（可選，預設為 postgres）
+      POSTGRES_USER: postgres
+      # PostgreSQL 配置
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=en_US.UTF-8"
+    ports:
+      # 主機端口:容器端口
+      - "5432:5432"
+    volumes:
+      # 持久化資料儲存（映射到本機資料夾）
+      - ./data/postgres:/var/lib/postgresql/data
+      # 初始化 SQL 腳本目錄（可選）
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    networks:
+      - postgres_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 可選：pgAdmin 網頁管理界面
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    volumes:
+      - ./data/pgadmin:/var/lib/pgadmin
+    networks:
+      - postgres_network
+    depends_on:
+      - postgres
+
+networks:
+  postgres_network:
+    driver: bridge

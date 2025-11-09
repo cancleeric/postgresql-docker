@@ -1,0 +1,39 @@
+# PostgreSQL 資料目錄
+data/postgres/
+data/pgadmin/
+data/*.db
+
+# 環境變數（如果包含敏感資訊）
+.env.local
+.env.production
+.env.*.local
+
+# 日誌檔案
+*.log
+logs/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# 備份檔案
+*.sql.backup
+*.dump
+backup_*
+*.tar.gz
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary files
+*.tmp
+*.temp
+
+# Docker volumes (if any)
+volumes/
